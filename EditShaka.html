@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edit Shaka - RSS</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f7f4e9;
+      color: #333;
+    }
+
+    header {
+      background: #f77f00;
+      color: white;
+      padding: 1.2rem 2rem;
+      text-align: center;
+      font-size: 1.5rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .form-container {
+      max-width: 600px;
+      margin: 3rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .form-container h2 {
+      margin-bottom: 1.5rem;
+      color: #003049;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.7rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #f77f00;
+      outline: none;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: #003049;
+      color: white;
+      border: none;
+      padding: 0.9rem;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .submit-btn:hover {
+      background: #002333;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #003049;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .toggle-password {
+      margin-top: 6px;
+      display: inline-block;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #f77f00;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  Edit Shaka Details
+</header>
+
+<div class="form-container">
+  <h2>Update Shaka</h2>
+  <form action="/updateshaka" method="POST" id="ShakaForm">
+    <input type="hidden" name="ShakaId" id="ShakaId" />
+
+    <div class="form-group">
+      <label for="ShakaName">Shaka Name</label>
+      <input type="text" id="ShakaName" name="ShakaName" required />
+    </div>
+
+    <div class="form-group">
+      <label for="ShakaType">Shaka Type</label>
+      <select id="ShakaType" name="ShakaType" required>
+        <option value="Samyutha">Samyutha</option>
+        <option value="Bala">Bala</option>
+        <option value="Taruna">Taruna</option>
+        <option value="Prouda">Prouda</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="Timings">Timings</label>
+      <input type="text" id="Timings" name="Timings" required />
+    </div>
+
+    <div class="form-group">
+      <label for="Nager">Nagar</label>
+      <input type="text" id="Nager" name="Nager" required />
+    </div>
+
+    <div class="form-group">
+      <label for="City">City</label>
+      <input type="text" id="City" name="City" required />
+    </div>
+
+    <div class="form-group">
+      <label for="State">State</label>
+      <input type="text" id="State" name="State" required />
+    </div>
+
+    <div class="form-group">
+      <label for="ContactNumber">Contact Number</label>
+      <input type="text" id="ContactNumber" name="ContactNumber" placeholder="It is optional" />
+    </div>
+
+    <div class="form-group">
+      <label for="Pincode">Pincode</label>
+      <input type="text" id="Pincode" name="Pincode" required />
+    </div>
+
+    <div class="form-group">
+      <label for="Landmark">Landmark</label>
+      <input type="text" id="Landmark" name="Landmark" required />
+    </div>
+
+<div class="form-group">
+  <label for="Password">Password</label>
+  <input type="password" id="Password" name="Password" required />
+  <button type="button" class="toggle-password" onclick="toggleVisibility('Password', this)">Show</button>
+</div>
+
+<div class="form-group">
+  <label for="ConfirmPassword">Confirm Password</label>
+  <input type="password" id="ConfirmPassword" name="ConfirmPassword" required />
+  <button type="button" class="toggle-password" onclick="toggleVisibility('ConfirmPassword', this)">Show</button>
+</div>
+
+
+    <div class="form-group">
+      <label for="RecoveryMail">Recovery Email</label>
+      <input type="email" id="RecoveryMail" name="RecoveryMail" required />
+    </div>
+
+    <button type="submit" class="submit-btn">Update Shaka</button>
+  </form>
+  <a href="/" class="back-link">Back</a>
+</div>
+<script>
+  function toggleVisibility(fieldId, btn) {
+    const input = document.getElementById(fieldId);
+    if (input.type === "password") {
+      input.type = "text";
+      btn.textContent = "Hide";
+    } else {
+      input.type = "password";
+      btn.textContent = "Show";
+    }
+  }
+
+  document.getElementById("ShakaForm").addEventListener("submit", function (e) {
+    const password = document.getElementById("Password").value;
+    const confirmPassword = document.getElementById("ConfirmPassword").value;
+
+    if (password !== confirmPassword) {
+      e.preventDefault(); // Stop form from submitting
+      alert("Passwords do not match. Please confirm again.");
+    }
+  });
+
+  // Auto load values via fetch
+  function getShakaIdFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("shakaId");
+  }
+
+  async function fetchShakaData() {
+    const shakaId = getShakaIdFromURL();
+    if (!shakaId) return;
+
+    try {
+      const res = await fetch(`/ShakaDetails?ShakaId=${shakaId}`);
+      const data = await res.json();
+
+      document.getElementById("ShakaId").value = data.ShakaId;
+      document.getElementById("ShakaName").value = data.ShakaName || '';
+      document.getElementById("ShakaType").value = data.ShakaType || 'Samyutha';
+      document.getElementById("Timings").value = data.Timings || '';
+      document.getElementById("Nager").value = data.Nager || '';
+      document.getElementById("City").value = data.City || '';
+      document.getElementById("State").value = data.State || '';
+      document.getElementById("ContactNumber").value = data.ContactNumber || '';
+      document.getElementById("Pincode").value = data.Pincode || '';
+      document.getElementById("Landmark").value = data.Landmark || '';
+      document.getElementById("Password").value = data.Password || '';
+      document.getElementById("ConfirmPassword").value = data.Password || '';
+      document.getElementById("RecoveryMail").value = data.RecoveryMail || '';
+    } catch (err) {
+      alert("Error loading Shaka details.");
+      console.error(err);
+    }
+  }
+
+  window.onload = fetchShakaData;
+</script>
+
+
+</body>
+</html>

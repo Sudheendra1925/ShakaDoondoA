@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSS Shaka Manager</title>
+  <link href="https://unpkg.com/clusterize.js@0.18.1/clusterize.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f7f4e9;
+      color: #333;
+    }
+
+    header {
+      background: #f77f00;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .add-button {
+      background: #003049;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .add-button:hover {
+      background: #002333;
+    }
+
+    .controls {
+      margin: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: flex-start;
+    }
+
+    .controls input,
+    .controls select {
+      padding: 12px 16px;
+      font-size: 1.05rem;
+      border: 1px solid #aaa;
+      border-radius: 8px;
+      width: 260px;
+    }
+
+    .container {
+      padding: 1rem 2rem;
+    }
+
+    /* --- Improved Styling for 'No of Shakas' --- */
+    .shaka-count-container {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      border-left: 5px solid #003049;
+    }
+
+    .shaka-count-container h2 {
+      margin: 0 0 5px 0;
+      font-size: 1.2rem;
+      color: #003049;
+      font-weight: 600;
+    }
+
+    .shaka-count-container h3 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: #f77f00;
+      font-weight: 700;
+    }
+    /* --- End of Improved Styling --- */
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    thead th {
+      background-color: #f77f00;
+      color: white;
+      font-size: 1rem;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      text-align: left;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eee;
+      font-size: 0.95rem;
+    }
+
+    tbody tr:hover {
+      background-color: #fdf0da;
+    }
+
+    .clusterize-scroll {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .banner {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .disclaimer {
+      background-color: rgba(255, 255, 255, 0.85);
+      color: #003049;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-top: 2px solid #f77f00;
+      border-radius: 8px 8px 0 0;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 15px;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls {
+        flex-direction: column;
+        margin: 1rem;
+      }
+
+      .controls input,
+      .controls select,
+      .add-button {
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      th,
+      td {
+        padding: 10px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>RSS Shaka Organizer</h1>
+    <a class="add-button" href="/AddShakaPage">➕ Add Shaka</a>
+  </header>
+
+  <div class="banner">
+    <div class="disclaimer">
+      ⚠️ <strong>Disclaimer:</strong> Please add or delete Shakas responsibly. All actions are monitored.
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="searchName" placeholder="Search by Shaka Name" oninput="debounceFilter()" />
+    <input type="text" id="searchCityState" placeholder="Search by City or State" oninput="debounceFilter()" />
+    <input type="text" id="searchPincode" placeholder="Search by Pincode" oninput="debounceFilter()" />
+    <select id="searchType" onchange="filterShakas()">
+      <option value="">Select Shaka Type</option>
+      <option value="Samyutha">Samyutha</option>
+      <option value="Bala">Bala</option>
+      <option value="Taruna">Taruna</option>
+      <option value="Prouda">Prouda</option>
+    </select>
+  </div>
+
+  <div class="container">
+    <div class="shaka-count-container">
+      <h2>Total Shakas</h2>
+      <h3 id="NoOfShakas"></h3>
+    </div>
+
+    <div class="clusterize-scroll" id="scrollArea">
+      <table>
+        <thead>
+          <tr>
+            <th>Shaka Name</th>
+            <th>Type</th>
+            <th>Timings</th>
+            <th>Nager</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Contact</th>
+            <th>LandMark</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="contentArea" class="clusterize-content">
+          <tr class="clusterize-no-data">
+            <td colspan="9">Loading Shaka Data…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/clusterize.js@0.18.1/clusterize.min.js"></script>
+  <script>
+    let debounceTimeout;
+    let allShakas = []; // Store the original full dataset
+    let clusterize;
+
+    function debounceFilter() {
+      clearTimeout(debounceTimeout);
+      debounceTimeout = setTimeout(filterShakas, 300);
+    }
+    
+    // Function to create a single row's HTML
+    function createRow(shaka) {
+      return `
+        <tr>
+          <td>${shaka.ShakaName || '-'}</td>
+          <td>${shaka.ShakaType || '-'}</td>
+          <td>${shaka.Timings || '-'}</td>
+          <td>${shaka.Nager || '-'}</td>
+          <td>${shaka.City || '-'}</td>
+          <td>${shaka.State || '-'}</td>
+          <td>${shaka.ContactNumber || '-'}</td>
+          <td><details><summary>LandMark</summary>${shaka.Landmark || 'Not Mentioned'}</details></td>
+          <td>
+            <button onclick="confirmPasswordAndRedirect('${shaka.ShakaId}', '${shaka.Password}', 'edit')" style="color: #003049;">✏️ Edit</button>
+            <button onclick="confirmPasswordAndRedirect('${shaka.ShakaId}', '${shaka.Password}', 'delete')" style="color: #d90429;">🗑️ Delete</button>
+            <button onclick="event.preventDefault(); ConfirmForgetPassword('${shaka.RecoveryMail}','${shaka.ShakaId}','${shaka.Password}')">Forgot</button>
+          </td>
+        </tr>
+      `;
+    }
+    
+    // Fetches data and initializes the table
+    async function fetchAndPopulateShakaData() {
+      try {
+        const response = await fetch("/AllShakaDetails");
+        const data = await response.json();
+        allShakas = data; // Store the original data
+
+        const initialRows = allShakas.map(createRow);
+        
+        clusterize = new Clusterize({
+          rows: initialRows,
+          scrollId: 'scrollArea',
+          contentId: 'contentArea'
+        });
+
+        document.getElementById("NoOfShakas").innerText = `${allShakas.length}`;
+      } catch (err) {
+        console.error("Error fetching data:", err);
+        document.getElementById("contentArea").innerHTML = 
+          '<tr><td colspan="9">Error loading data. Please try again later.</td></tr>';
+      }
+    }
+    
+    // *** Improved Filter Logic ***
+    function filterShakas() {
+      const nameFilter = document.getElementById('searchName').value.toLowerCase();
+      const cityStateFilter = document.getElementById('searchCityState').value.toLowerCase();
+      const pincodeFilter = document.getElementById('searchPincode').value.toLowerCase();
+      const typeFilter = document.getElementById('searchType').value.toLowerCase();
+
+      const filteredData = allShakas.filter(shaka => {
+        const shakaName = (shaka.ShakaName || '').toLowerCase();
+        const shakaCity = (shaka.City || '').toLowerCase();
+        const shakaState = (shaka.State || '').toLowerCase();
+        const shakaPincode = (shaka.Pincode || '').toLowerCase();
+        const shakaType = (shaka.ShakaType || '').toLowerCase();
+
+        const nameMatch = shakaName.includes(nameFilter);
+        const cityStateMatch = shakaCity.includes(cityStateFilter) || shakaState.includes(cityStateFilter);
+        const pincodeMatch = shakaPincode.includes(pincodeFilter);
+        const typeMatch = typeFilter === "" || shakaType === typeFilter;
+        
+        return nameMatch && cityStateMatch && pincodeMatch && typeMatch;
+      });
+
+      const filteredRows = filteredData.map(createRow);
+      clusterize.update(filteredRows);
+      
+      const countLabel = document.querySelector(".shaka-count-container h2");
+      if (nameFilter || cityStateFilter || pincodeFilter || typeFilter) {
+          countLabel.innerText = "Matching Shakas";
+          document.getElementById("NoOfShakas").innerText = `${filteredData.length}`;
+      } else {
+          countLabel.innerText = "Total Shakas";
+          document.getElementById("NoOfShakas").innerText = `${allShakas.length}`;
+      }
+    }
+
+    function confirmPasswordAndRedirect(shakaId, actualPassword, action) {
+      const entered = prompt("Enter password to continue:");
+      if (entered === actualPassword) {
+        const route = action === 'edit' ?
+          `/EditShakaPage?shakaId=${shakaId}` :
+          `/DeleteShaka?shakaId=${shakaId}`;
+        window.location.href = route;
+      } else if (entered !== null) { // Avoid alert if user cancels the prompt
+        alert("❌ Incorrect password.");
+      }
+    }
+
+    function ConfirmForgetPassword(email, shakaId, password) {
+      if (confirm("Are you sure you forgot the password? A new password will be sent to the registered recovery email.")) {
+        fetch('/SendForgetPassword', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            Email: email,
+            ShakaId: shakaId,
+            Password: password
+          })
+        })
+        .then(res => res.json())
+        .then(data => alert(data.status === 'success' ? `Password sent to ${email}` : data.message))
+        .catch(err => alert("An error occurred."));
+      }
+    }
+    
+    // Initial load
+    window.onload = fetchAndPopulateShakaData;
+  </script>
+</body>
+
+</html>
